@@ -36,6 +36,7 @@ LUAU_FASTINTVARIABLE(LuauCompileInlineDepth, 5)
 LUAU_FASTFLAG(LuauExportValueSyntax)
 LUAU_FASTFLAG(LuauNoInline)
 LUAU_FASTFLAGVARIABLE(LuauOptimizeExportTable)
+LUAU_FASTFLAGVARIABLE(LuauCompileExportFunctionOrder)
 LUAU_FASTFLAGVARIABLE(LuauExportedTypesParticipateInScc)
 LUAU_FLAGVERSION(LuauExportedTypesParticipateInScc, 3)
 LUAU_FASTFLAG(LuauExperimentalIfLocalSyntax)
@@ -399,7 +400,7 @@ struct Compiler
 
             if (FFlag::LuauOptimizeExportTable)
             {
-                for (auto& funcLocal : exports.exportedFunctions)
+                auto storeFunction = [&](AstLocal* funcLocal)
                 {
                     int32_t cid = bytecode.addConstantString(sref(funcLocal->name));
                     if (cid < 0)
@@ -409,6 +410,21 @@ struct Compiler
 
                     bytecode.emitABC(LOP_SETTABLEKS, funcReg, tableReg, uint8_t(BytecodeBuilder::getStringHash(sref(funcLocal->name))));
                     bytecode.emitAux(cid);
+                };
+
+                if (FFlag::LuauCompileExportFunctionOrder)
+                {
+                    // exportedFunctions is hashed by address, use the declaration order to keep the bytecode deterministic
+                    for (AstLocal* local : exports.exportedVariables)
+                    {
+                        if (exports.exportedFunctions.contains(local))
+                            storeFunction(local);
+                    }
+                }
+                else
+                {
+                    for (AstLocal* funcLocal : exports.exportedFunctions)
+                        storeFunction(funcLocal);
                 }
             }
         }

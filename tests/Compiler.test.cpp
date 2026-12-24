@@ -26,6 +26,7 @@ LUAU_FASTINT(LuauRecursionLimit)
 LUAU_FASTFLAG(LuauExportValueSyntax)
 LUAU_FASTFLAG(LuauNoInline)
 LUAU_FASTFLAG(LuauOptimizeExportTable)
+LUAU_FASTFLAG(LuauCompileExportFunctionOrder)
 LUAU_FASTFLAG(LuauExportedTypesParticipateInScc)
 LUAU_FASTFLAG(LuauExperimentalIfLocalSyntax)
 LUAU_FASTFLAG(LuauCompileTableBuiltinsCreateClear)
@@ -14456,6 +14457,50 @@ TEST_CASE("ExportLocalBytecodeManyExports")
         ++pos;
     }
     CHECK_EQ(settableksCount, 33u);
+}
+
+TEST_CASE("ExportFunctionOrder")
+{
+    ScopedFastFlag sffs[] = {
+        {FFlag::LuauExportValueSyntax, true}, {FFlag::LuauOptimizeExportTable, true}, {FFlag::LuauCompileExportFunctionOrder, true}
+    };
+
+    // different parameter counts space the locals unevenly, evenly spaced ones can hash in declaration order by chance
+    std::string source;
+    std::string params;
+    for (int i = 0; i < 8; i++)
+    {
+        source += "export function f" + std::to_string(i) + "(" + params + ") end\n";
+        params += (i == 0 ? "p" : ", p") + std::to_string(i);
+    }
+
+    // functions are stored in the export table in the order they are declared in
+    CHECK_EQ(
+        "\n" + compileFunction(source.c_str(), 8),
+        R"(
+DUPCLOSURE R0 K9 ['f0']
+DUPCLOSURE R1 K10 ['f1']
+DUPCLOSURE R2 K11 ['f2']
+DUPCLOSURE R3 K12 ['f3']
+DUPCLOSURE R4 K13 ['f4']
+DUPCLOSURE R5 K14 ['f5']
+DUPCLOSURE R6 K15 ['f6']
+DUPCLOSURE R7 K16 ['f7']
+DUPTABLE R8 8
+SETTABLEKS R0 R8 K0 ['f0']
+SETTABLEKS R1 R8 K1 ['f1']
+SETTABLEKS R2 R8 K2 ['f2']
+SETTABLEKS R3 R8 K3 ['f3']
+SETTABLEKS R4 R8 K4 ['f4']
+SETTABLEKS R5 R8 K5 ['f5']
+SETTABLEKS R6 R8 K6 ['f6']
+SETTABLEKS R7 R8 K7 ['f7']
+GETIMPORT R9 19 [table.freeze]
+MOVE R10 R8
+CALL R9 1 1
+RETURN R9 1
+)"
+    );
 }
 
 TEST_CASE("ExportSyntaxRegression")
