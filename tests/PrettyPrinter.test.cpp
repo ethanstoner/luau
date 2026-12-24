@@ -1115,6 +1115,45 @@ TEST_CASE("roundtrip_types")
     CHECK_EQ(code, prettyPrintWithTypes(*parseResult.root));
 }
 
+static std::string prettyPrintWithoutCst(const std::string& code)
+{
+    Allocator allocator;
+    AstNameTable names(allocator);
+    ParseResult result = Parser::parse(code.data(), code.size(), names, allocator, ParseOptions{});
+    REQUIRE(result.errors.empty());
+
+    return prettyPrintWithTypes(*result.root);
+}
+
+TEST_CASE("roundtrip_do_block_without_cst")
+{
+    const std::string code = R"(
+        do
+            local x = 5
+            do print(x) end
+        end
+        do end
+    )";
+
+    CHECK_EQ(code, prettyPrintWithoutCst(code));
+}
+
+TEST_CASE("roundtrip_multiline_and_or_without_cst")
+{
+    const std::string code = R"(
+        local x = a
+            and b
+            or c
+    )";
+    const std::string expected = R"(
+        local x = a and
+                b or
+               c
+    )";
+
+    CHECK_EQ(expected, prettyPrintWithoutCst(code));
+}
+
 TEST_CASE("roundtrip_generic_types")
 {
     const std::string code = R"(

@@ -769,7 +769,10 @@ struct Printer
                 }
             }
 
-            writer.symbol(toString(a->op));
+            if (a->op == AstExprBinary::And || a->op == AstExprBinary::Or)
+                writer.keyword(toString(a->op));
+            else
+                writer.symbol(toString(a->op));
 
             visualize(*a->right);
         }
@@ -922,10 +925,11 @@ struct Printer
             }
             else
             {
+                writer.keyword("do");
+
                 for (const auto& s : block->body)
                     visualize(*s);
 
-                writer.advance(block->location.end);
                 writeEnd(program.location);
             }
         }
