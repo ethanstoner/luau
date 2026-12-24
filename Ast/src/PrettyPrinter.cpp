@@ -1988,12 +1988,33 @@ struct Printer
                     for (size_t i = 0; i < a->props.size; ++i)
                     {
                         comma();
-                        advance(a->props.data[i].location.begin);
-                        writer.identifier(a->props.data[i].name.value);
-                        if (a->props.data[i].type)
+
+                        const AstTableProp& prop = a->props.data[i];
+
+                        if (prop.access != AstTableAccess::ReadWrite)
+                        {
+                            if (prop.accessLocation)
+                                advance(prop.accessLocation->begin);
+
+                            writer.keyword(prop.access == AstTableAccess::Read ? "read" : "write");
+                        }
+
+                        advance(prop.location.begin);
+
+                        const std::string_view name = prop.name.value;
+                        if (name.empty() || isDigit(name[0]) || !isIdentifier(name) || Lexer::isReserved(prop.name.value))
+                        {
+                            writer.symbol("[");
+                            writer.string(name);
+                            writer.symbol("]");
+                        }
+                        else
+                            writer.identifier(name);
+
+                        if (prop.type)
                         {
                             writer.symbol(":");
-                            visualizeTypeAnnotation(*a->props.data[i].type);
+                            visualizeTypeAnnotation(*prop.type);
                         }
                     }
                     if (a->indexer)

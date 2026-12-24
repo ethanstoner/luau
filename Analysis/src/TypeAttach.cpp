@@ -190,6 +190,7 @@ public:
                 props.data[idx].name = AstName(name);
                 props.data[idx].type = Luau::visit(*this, (*prop.readTy)->ty);
                 props.data[idx].access = AstTableAccess::ReadWrite;
+                props.data[idx].accessLocation = std::nullopt;
                 props.data[idx].location = Location();
                 idx++;
             }
@@ -200,6 +201,7 @@ public:
                     props.data[idx].name = AstName(name);
                     props.data[idx].type = Luau::visit(*this, (*prop.readTy)->ty);
                     props.data[idx].access = AstTableAccess::Read;
+                    props.data[idx].accessLocation = std::nullopt;
                     props.data[idx].location = Location();
                     idx++;
                 }
@@ -209,6 +211,7 @@ public:
                     props.data[idx].name = AstName(name);
                     props.data[idx].type = Luau::visit(*this, (*prop.writeTy)->ty);
                     props.data[idx].access = AstTableAccess::Write;
+                    props.data[idx].accessLocation = std::nullopt;
                     props.data[idx].location = Location();
                     idx++;
                 }
@@ -255,6 +258,7 @@ public:
                 props.data[idx].name = AstName(name);
                 props.data[idx].type = Luau::visit(*this, (*prop.readTy)->ty);
                 props.data[idx].access = AstTableAccess::ReadWrite;
+                props.data[idx].accessLocation = std::nullopt;
                 props.data[idx].location = Location();
                 idx++;
             }
@@ -265,6 +269,7 @@ public:
                     props.data[idx].name = AstName(name);
                     props.data[idx].type = Luau::visit(*this, (*prop.readTy)->ty);
                     props.data[idx].access = AstTableAccess::Read;
+                    props.data[idx].accessLocation = std::nullopt;
                     props.data[idx].location = Location();
                     idx++;
                 }
@@ -274,6 +279,7 @@ public:
                     props.data[idx].name = AstName(name);
                     props.data[idx].type = Luau::visit(*this, (*prop.writeTy)->ty);
                     props.data[idx].access = AstTableAccess::Write;
+                    props.data[idx].accessLocation = std::nullopt;
                     props.data[idx].location = Location();
                     idx++;
                 }

@@ -1115,6 +1115,30 @@ TEST_CASE("roundtrip_types")
     CHECK_EQ(code, prettyPrintWithTypes(*parseResult.root));
 }
 
+static std::string prettyPrintWithoutCst(const std::string& code)
+{
+    Allocator allocator;
+    AstNameTable names(allocator);
+    ParseResult result = Parser::parse(code.data(), code.size(), names, allocator, ParseOptions{});
+    REQUIRE(result.errors.empty());
+
+    return prettyPrintWithTypes(*result.root);
+}
+
+TEST_CASE("roundtrip_table_type_access_modifiers_without_cst")
+{
+    const std::string code = "type T = { read a: number, write b: string, c: boolean, read [string]: number }";
+
+    CHECK_EQ(code, prettyPrintWithoutCst(code));
+}
+
+TEST_CASE("roundtrip_table_type_string_keys_without_cst")
+{
+    const std::string code = "type T = { ['a b']: number, ['end']: string, ['1']: boolean, ['']: nil, read ['$$c']: number }";
+
+    CHECK_EQ(code, prettyPrintWithoutCst(code));
+}
+
 TEST_CASE("roundtrip_generic_types")
 {
     const std::string code = R"(

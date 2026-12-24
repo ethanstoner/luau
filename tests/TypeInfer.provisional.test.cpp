@@ -62,11 +62,11 @@ TEST_CASE_FIXTURE(Fixture, "typeguard_inference_incomplete")
 
     const std::string expectedWithNewSolver =
         R"(
-        function f(a:{fn:()->(unknown,...unknown)}): ()
+        function f(a:{read fn:()->(unknown,...unknown)}): ()
             if type(a) == 'boolean' then
-                local a1:{fn:()->(unknown,...unknown)}&boolean=a
+                local a1:{read fn:()->(unknown,...unknown)}&boolean=a
             elseif a.fn() then
-                local a2:{fn:()->(unknown,...unknown)}&(userdata|function|nil|number|string|thread|buffer|table)=a
+                local a2:{read fn:()->(unknown,...unknown)}&(userdata|function|nil|number|string|thread|buffer|table)=a
             end
         end
     )";
